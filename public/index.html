@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mockup Studio — Poster and laptop mockups</title><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"></head><body id="top">
 <div id="nav"></div>
-<main class="wrap">
+<main><div class="wrap">
 <section class="hero">
   <div>
     <h1>Mockups that make your work look finished.</h1>
@@ -11,32 +11,48 @@
   </div>
   <div class="art" aria-hidden="true"><div class="arch"></div><img class="main" src="/mockups/hero-laptop.jpg" alt=""><img class="side" src="/mockups/hero-poster.jpg" alt=""></div>
 </section>
+</div>
 
-<section class="sec" id="mockups">
-  <div class="sec-h"><div><h2>Pick a scene</h2><p>Every scene opens with a blank screen, ready for your design.</p></div>
+<div class="band"><div class="wrap">
+  <div class="it"><b>01</b>Realistic scenes</div><div class="it"><b>02</b>Drag, scale and rotate</div><div class="it"><b>03</b>Export up to 3600px</div><div class="it"><b>04</b>Projects saved to your account</div>
+</div></div>
+
+<div class="wrap"><section class="sec" id="mockups">
+  <div class="sec-h"><div><div class="eyebrow">Mockup scenes</div><h2>Pick a scene.</h2><p>Every scene opens with a blank screen, ready for your design.</p></div>
     <div class="tabs-row" id="ft"><button class="chip on" data-c="">All</button><button class="chip" data-c="laptop">Laptop</button><button class="chip" data-c="poster">Poster</button></div></div>
   <div class="grid" id="g"></div>
-</section>
+</section></div>
 
-<section class="sec" id="how">
-  <div class="sec-h"><h2>How it works</h2></div>
-  <div class="steps">
-    <div><b><span>1</span>Choose</b><p>Open a laptop or poster scene.</p></div>
-    <div><b><span>2</span>Upload</b><p>Drop your design onto the blank artboard.</p></div>
-    <div><b><span>3</span>Adjust</b><p>Fit, scale, rotate, brightness and light.</p></div>
-    <div><b><span>4</span>Export</b><p>Download in the size and format you need.</p></div>
-  </div>
-</section>
+<div class="tint" id="how"><div class="wrap"><section class="sec">
+  <div class="sec-h"><div><div class="eyebrow">How it works</div><h2>From design to mockup.</h2><p>Four steps, no software to install.</p></div></div>
+  <div class="steps"><div class="step"><span class="num">01</span><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Choose</h3><p>Open a laptop or poster scene.</p></div><div class="step"><span class="num">02</span><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><h3>Upload</h3><p>Drop your design onto the blank artboard.</p></div><div class="step"><span class="num">03</span><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></div><h3>Adjust</h3><p>Fit, scale, rotate, brightness and light.</p></div><div class="step"><span class="num">04</span><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></div><h3>Export</h3><p>Download in the size and format you need.</p></div></div>
+</section></div></div>
 
-<section class="sec" id="pricing">
-  <div class="sec-h"><h2>Pricing</h2></div>
+<div class="wrap"><section class="sec" id="pricing">
+  <div class="sec-h"><div><div class="eyebrow">Pricing</div><h2>Free to start.</h2><p>Everything you need to make a mockup is free today. Pro is on the way.</p></div></div>
   <div class="plans">
-    <div class="plan"><h3>Free</h3><div class="pr">$0</div><ul><li>Free mockups</li><li>PNG, JPEG and WebP export</li><li>Saved projects</li></ul></div>
-    <div class="plan h"><h3>Pro</h3><div class="pr">Soon</div><ul><li>Premium scenes</li><li>Batch export</li></ul></div>
+    <div class="plan dark"><span class="lab">Available now</span><h3>Free</h3><div class="pr">$0</div><p class="sub">For your own projects.</p>
+      <ul><li>Free mockup scenes</li><li>PNG, JPEG and WebP export</li><li>Saved projects</li></ul><a class="btn p" href="/editor.html?mockup=laptop-front">Start creating</a></div>
+    <div class="plan"><span class="lab">Coming soon</span><h3>Pro</h3><div class="pr">Soon</div><p class="sub">For heavier use.</p>
+      <ul><li>Premium scene collections</li><li>Batch export</li></ul><button class="btn" disabled>Not available yet</button></div>
   </div>
-</section>
+  <p class="plans-note">Billing is not enabled yet.</p>
+</section></div>
+
+<div class="wrap"><section class="cta-band"><div class="cta-box"><h2>Put your design on a real scene.</h2><p>Open a mockup, drop in your artwork and download it in a minute.</p><a class="btn dk lg" href="/editor.html?mockup=laptop-front">Start creating</a></div></section></div>
 </main>
-<footer><div class="wrap"><a class="logo" href="/" aria-label="Mockup Studio">Mockup <span class="brand-underline">Studio</span></a><span>Poster and laptop mockups in your browser.</span></div></footer>
+<footer>
+<div class="wrap">
+  <div class="f-grid">
+    <div class="f-brand"><a class="logo" href="/" aria-label="Mockup Studio">Mockup <span class="brand-underline">Studio</span></a>
+      <p>Realistic poster and laptop mockups, made in your browser.</p>
+      <a class="btn p sm" href="/editor.html?mockup=laptop-front">Start creating</a></div>
+    <div><h5>Mockups</h5><a href="/library.html">All mockups</a><a href="/library.html?cat=laptop">Laptop</a><a href="/library.html?cat=poster">Poster</a></div>
+    <div><h5>Studio</h5><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/editor.html">Open editor</a></div>
+    <div><h5>Account</h5><a href="/dashboard.html">Dashboard</a><a href="/dashboard.html">My projects</a><a href="/dashboard.html">Favorites</a></div>
+  </div>
+  <div class="f-bar"><span>© 2026 Mockup Studio</span><a href="#top">Back to top</a></div>
+</div></footer>
 <script src="/common.js"></script><script>
 (async()=>{await ready;header('home');const L=await catalog(),f={s:await favGet()};let c='';
 const draw=()=>{$('#g').innerHTML=L.filter(m=>!c||m.cat===c).map(m=>card(m,f.s)).join('');$$('#ft .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
