@@ -10,6 +10,10 @@ async function api(p, o = {}) {
 }
 let ME = null;
 const ready = (async () => { try { ME = (await api('/me')).user; } catch {} })();
+// mockup categories: key -> label. Add a key here and set "cat"/"type" in mockups.json to add a new kind.
+const CATS = { poster: 'Poster', laptop: 'Laptop', phone: 'Phone', card: 'Business Card' };
+const catLabel = c => CATS[c] || c;
+const catChips = (cur = '') => `<button class="chip ${cur ? '' : 'on'}" data-c="">All</button>` + Object.entries(CATS).map(([k, v]) => `<button class="chip ${cur === k ? 'on' : ''}" data-c="${k}">${v}</button>`).join('');
 let CAT = null;
 const catalog = async () => CAT || (CAT = await (await fetch('/mockups/mockups.json')).json());
 
@@ -47,7 +51,7 @@ async function favToggle(id) {
   const s = await favGet(); s.has(id) ? s.delete(id) : s.add(id); localStorage.setItem('ms-favs', JSON.stringify([...s])); return s;
 }
 const card = (m, favs) => `<div class="card"><a class="im" href="/mockup.html?id=${m.id}"><img src="/mockups/${m.img}" alt="${esc(m.name)}" loading="lazy"><button class="fav ${favs && favs.has(m.id) ? 'on' : ''}" data-fav="${m.id}" type="button" title="Save to favorites" aria-label="Save to favorites" style="position:absolute;top:12px;right:12px">♥</button></a>
-<div class="b"><div class="top"><h4>${esc(m.name)}</h4><span class="pill ${m.free ? '' : 'pro'}">${m.free ? 'Free' : 'Premium'}</span></div><div class="tag">${m.cat === 'laptop' ? 'Laptop' : 'Poster'} · ${m.orient}</div>
+<div class="b"><div class="top"><h4>${esc(m.name)}</h4><span class="pill ${m.free ? '' : 'pro'}">${m.free ? 'Free' : 'Premium'}</span></div><div class="tag">${catLabel(m.cat)} · ${m.orient}</div>
 <div class="act"><button class="btn sm" data-prev="${m.id}" type="button">Preview</button><a class="btn p sm" href="/editor.html?mockup=${m.id}">Use this mockup</a></div></div></div>`;
 function wireCards(root, list, favRef) {
   root.onclick = async e => {

@@ -30,60 +30,82 @@ function inv(p) {
   const [a, b, c, d, e, f, g, h] = hom(p);
   return [e - f * h, c * h - b, b * f - c * e, f * g - d, a - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d];
 }
+const isScr = m => m.type === 'laptop' || m.type === 'phone';
+const surfaces = m => [m, ...(m.more || [])];
+// one drawable surface: flat quad (exact inverse), edge-bulge mesh, or an explicit warp mesh (rows of left/right edge points)
+function buildSurface(S, k, MG) {
+  const q = S.q.map(p => [p[0] * k, p[1] * k]), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const o = { q, pxs: Math.min(dist(q[0], q[1]), dist(q[0], q[3])), verts: null, m: null, N1: 28, N2: 36 };
+  if (S.mesh) {
+    const R = S.mesh.map(r => [[r[0][0] * k, r[0][1] * k], [r[1][0] * k, r[1][1] * k]]), V = S.meshv, n = R.length;
+    const ext = (a, b, va, vb, vt) => { const t = (vt - va) / (vb - va); return [[a[0][0] + (b[0][0] - a[0][0]) * t, a[0][1] + (b[0][1] - a[0][1]) * t], [a[1][0] + (b[1][0] - a[1][0]) * t, a[1][1] + (b[1][1] - a[1][1]) * t]]; };
+    const rows = [ext(R[0], R[1], V[0], V[1], -MG), ...R, ext(R[n - 1], R[n - 2], V[n - 1], V[n - 2], 1 + MG)], vs = [-MG, ...V, 1 + MG];
+    o.N2 = rows.length - 1; o.verts = [];
+    rows.forEach((r, j) => { for (let i = 0; i <= o.N1; i++) { const u = -MG + (1 + 2 * MG) * i / o.N1; o.verts.push([r[0][0] + (r[1][0] - r[0][0]) * u, r[0][1] + (r[1][1] - r[0][1]) * u, u, vs[j]]); } });
+  } else if (S.bulge) {
+    const bl = S.bulge, F = hom(q), { N1, N2 } = o; o.verts = [];
+    for (let j = 0; j <= N2; j++) for (let i = 0; i <= N1; i++) {
+      const u = -MG + (1 + 2 * MG) * i / N1, v = -MG + (1 + 2 * MG) * j / N2, dn = F[6] * u + F[7] * v + 1, tv = 4 * v * (1 - v), tu = 4 * u * (1 - u);
+      const tl = tv * (1 + (bl.kl || 0) * (v - .5)), tr = tv * (1 + (bl.kr || 0) * (v - .5)), f = c => k * (bl.l[c] * tl * (1 - u) + bl.r[c] * tr * u + bl.t[c] * tu * (1 - v) + bl.b[c] * tu * v);
+      o.verts.push([(F[0] * u + F[1] * v + F[2]) / dn + f(0), (F[3] * u + F[4] * v + F[5]) / dn + f(1), u, v]);
+    }
+  } else o.m = inv(q);
+  return o;
+}
 function render(cv, s) {
   const B = base(M);
   if (!B.complete || !B.naturalWidth) return false;
   const k = B.naturalWidth / REF * s, W = Math.round(B.naturalWidth * s), H = Math.round(B.naturalHeight * s);
   cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(B, 0, 0, W, H);
   if (!art || !st.vis.art) return true;
-  const q = M.q.map(p => [p[0] * k, p[1] * k]), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const AW = Math.min(3200, Math.ceil(Math.max(dist(q[0], q[1]), dist(q[3], q[2])) * 1.5)), ac = compose(AW), AH = ac.height;
-  const sd = ac.getContext('2d').getImageData(0, 0, AW, AH).data, bl = M.bulge, MG = .008;
-  // curved posters use a mesh: quad perspective + edge bulges (paper curl); flat screens use exact per-pixel inverse
-  let verts = null; const N1 = 28, N2 = 36, m = bl ? null : inv(q);
-  if (bl) {
-    const F = hom(q); verts = [];
-    for (let j = 0; j <= N2; j++) for (let i = 0; i <= N1; i++) {
-      const u = -MG + (1 + 2 * MG) * i / N1, v = -MG + (1 + 2 * MG) * j / N2, dn = F[6] * u + F[7] * v + 1, tv = 4 * v * (1 - v), tu = 4 * u * (1 - u);
-      const tl = tv * (1 + (bl.kl || 0) * (v - .5)), tr = tv * (1 + (bl.kr || 0) * (v - .5)), o = c => k * (bl.l[c] * tl * (1 - u) + bl.r[c] * tr * u + bl.t[c] * tu * (1 - v) + bl.b[c] * tu * v);
-      verts.push([(F[0] * u + F[1] * v + F[2]) / dn + o(0), (F[3] * u + F[4] * v + F[5]) / dn + o(1), u, v]);
-    }
-  }
-  const pts = verts || q, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-  const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 2), x1 = Math.min(W, Math.ceil(Math.max(...xs)) + 2), y0 = Math.max(0, Math.floor(Math.min(...ys)) - 2), y1 = Math.min(H, Math.ceil(Math.max(...ys)) + 2);
-  const id = x.getImageData(x0, y0, x1 - x0, y1 - y0), d = id.data, w = x1 - x0, pxs = Math.min(dist(q[0], q[1]), dist(q[0], q[3]));
-  const L = st.bri / 100, R = st.vis.ref ? st.ref / 100 * .3 : 0, SH = st.vis.shd ? st.shd / 100 : 0, T = st.tex / 100 * 28, OP = st.op / 100, MUL = st.blend === 'multiply', lap = M.type === 'laptop';
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), MG = .008, scr = isScr(M), surfs = surfaces(M).map(S => buildSurface(S, k, MG));
+  const AW = Math.min(3200, Math.ceil(Math.max(...surfs.map(S => Math.max(dist(S.q[0], S.q[1]), dist(S.q[3], S.q[2])))) * 1.5)), ac = compose(AW), AH = ac.height;
+  const sd = ac.getContext('2d').getImageData(0, 0, AW, AH).data;
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  surfs.forEach(S => (S.verts || S.q).forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }));
+  x0 = Math.max(0, Math.floor(x0) - 2); x1 = Math.min(W, Math.ceil(x1) + 2); y0 = Math.max(0, Math.floor(y0) - 2); y1 = Math.min(H, Math.ceil(y1) + 2);
+  const id = x.getImageData(x0, y0, x1 - x0, y1 - y0), d = id.data, w = x1 - x0;
+  // scene lighting: paper/card mockups take their shading from the photo itself (shadows, gradients, colour cast)
+  const LW = M.light ? (Array.isArray(M.light) ? M.light : [M.light, M.light, M.light]) : null;
+  const L = st.bri / 100, R = st.vis.ref ? st.ref / 100 * .3 : 0, SH = st.vis.shd ? st.shd / 100 : 0, T = st.tex / 100 * 28, OP = st.op / 100, MUL = st.blend === 'multiply';
+  let pxs = 1;
   const put = (X, y, u, v, e) => {
     const al = Math.min(1, e * pxs + .5) * OP; if (al <= 0) return;
     const sx = Math.min(AW - 1.01, Math.max(0, u * AW)), sy = Math.min(AH - 1.01, Math.max(0, v * AH)), ix = sx | 0, iy = sy | 0, fx = sx - ix, fy = sy - iy, o = (iy * AW + ix) * 4, o2 = o + AW * 4, i = ((y - y0) * w + (X - x0)) * 4;
     let l = 1, gl = 0, n = 0;
-    if (lap) gl = R * Math.max(0, 1 - Math.abs(u - v * .5 - .55) * 3.5);
-    else { l = 1 - SH * (.45 * v + .25 * (1 - u)); n = (((X * 73856093 ^ y * 19349663) >>> 0) % 1000 / 1000 - .5) * T; }
+    if (scr) gl = R * Math.max(0, 1 - Math.abs(u - v * .5 - .55) * 3.5);
+    else { if (!LW) l = 1 - SH * (.45 * v + .25 * (1 - u)); n = (((X * 73856093 ^ y * 19349663) >>> 0) % 1000 / 1000 - .5) * T; }
     for (let c = 0; c < 3; c++) {
       let p = (sd[o + c] * (1 - fx) + sd[o + 4 + c] * fx) * (1 - fy) + (sd[o2 + c] * (1 - fx) + sd[o2 + 4 + c] * fx) * fy;
-      p = p * L * l + n; p += (255 - p) * gl; if (MUL) p = d[i + c] * p / 255;
+      p = p * L * (LW && !scr ? 1 - SH + SH * Math.min(1.1, d[i + c] / LW[c]) : l) + n; p += (255 - p) * gl; if (MUL) p = d[i + c] * p / 255;
       d[i + c] = d[i + c] * (1 - al) + Math.max(0, Math.min(255, p)) * al;
     }
   };
-  if (!bl) {
-    for (let y = y0; y < y1; y++) for (let X = x0; X < x1; X++) {
-      const dn = m[6] * X + m[7] * y + m[8], u = (m[0] * X + m[1] * y + m[2]) / dn, v = (m[3] * X + m[4] * y + m[5]) / dn, e = Math.min(u, 1 - u, v, 1 - v);
-      if (e >= -.002) put(X, y, u, v, e);
-    }
-  } else {
-    const tri = (A, Bv, C) => {
-      const den = (Bv[1] - C[1]) * (A[0] - C[0]) + (C[0] - Bv[0]) * (A[1] - C[1]); if (Math.abs(den) < 1e-9) return;
-      const mnx = Math.max(x0, Math.floor(Math.min(A[0], Bv[0], C[0]))), mxx = Math.min(x1 - 1, Math.ceil(Math.max(A[0], Bv[0], C[0]))), mny = Math.max(y0, Math.floor(Math.min(A[1], Bv[1], C[1]))), mxy = Math.min(y1 - 1, Math.ceil(Math.max(A[1], Bv[1], C[1])));
-      for (let y = mny; y <= mxy; y++) for (let X = mnx; X <= mxx; X++) {
-        const cx = X + .5, cy = y + .5, l1 = ((Bv[1] - C[1]) * (cx - C[0]) + (C[0] - Bv[0]) * (cy - C[1])) / den, l2 = ((C[1] - A[1]) * (cx - C[0]) + (A[0] - C[0]) * (cy - C[1])) / den, l3 = 1 - l1 - l2;
-        if (l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue;
-        const u = l1 * A[2] + l2 * Bv[2] + l3 * C[2], v = l1 * A[3] + l2 * Bv[3] + l3 * C[3];
-        put(X, y, u, v, Math.min(u, 1 - u, v, 1 - v) + MG);
+  for (const S of surfs) {
+    pxs = S.pxs;
+    if (!S.verts) {
+      const m = S.m, xs = S.q.map(p => p[0]), ys = S.q.map(p => p[1]);
+      const sx0 = Math.max(x0, Math.floor(Math.min(...xs)) - 2), sx1 = Math.min(x1, Math.ceil(Math.max(...xs)) + 2), sy0 = Math.max(y0, Math.floor(Math.min(...ys)) - 2), sy1 = Math.min(y1, Math.ceil(Math.max(...ys)) + 2);
+      for (let y = sy0; y < sy1; y++) for (let X = sx0; X < sx1; X++) {
+        const dn = m[6] * X + m[7] * y + m[8], u = (m[0] * X + m[1] * y + m[2]) / dn, v = (m[3] * X + m[4] * y + m[5]) / dn, e = Math.min(u, 1 - u, v, 1 - v);
+        if (e >= -.002) put(X, y, u, v, e);
       }
-    };
-    for (let j = 0; j < N2; j++) for (let i = 0; i < N1; i++) {
-      const a = verts[j * (N1 + 1) + i], b = verts[j * (N1 + 1) + i + 1], c = verts[(j + 1) * (N1 + 1) + i], dd = verts[(j + 1) * (N1 + 1) + i + 1];
-      tri(a, b, c); tri(b, dd, c);
+    } else {
+      const { verts, N1, N2 } = S;
+      const tri = (A, Bv, C) => {
+        const den = (Bv[1] - C[1]) * (A[0] - C[0]) + (C[0] - Bv[0]) * (A[1] - C[1]); if (Math.abs(den) < 1e-9) return;
+        const mnx = Math.max(x0, Math.floor(Math.min(A[0], Bv[0], C[0]))), mxx = Math.min(x1 - 1, Math.ceil(Math.max(A[0], Bv[0], C[0]))), mny = Math.max(y0, Math.floor(Math.min(A[1], Bv[1], C[1]))), mxy = Math.min(y1 - 1, Math.ceil(Math.max(A[1], Bv[1], C[1])));
+        for (let y = mny; y <= mxy; y++) for (let X = mnx; X <= mxx; X++) {
+          const cx = X + .5, cy = y + .5, l1 = ((Bv[1] - C[1]) * (cx - C[0]) + (C[0] - Bv[0]) * (cy - C[1])) / den, l2 = ((C[1] - A[1]) * (cx - C[0]) + (A[0] - C[0]) * (cy - C[1])) / den, l3 = 1 - l1 - l2;
+          if (l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue;
+          const u = l1 * A[2] + l2 * Bv[2] + l3 * C[2], v = l1 * A[3] + l2 * Bv[3] + l3 * C[3];
+          put(X, y, u, v, Math.min(u, 1 - u, v, 1 - v) + MG);
+        }
+      };
+      for (let j = 0; j < N2; j++) for (let i = 0; i < N1; i++) {
+        const a = verts[j * (N1 + 1) + i], b = verts[j * (N1 + 1) + i + 1], c = verts[(j + 1) * (N1 + 1) + i], dd = verts[(j + 1) * (N1 + 1) + i + 1];
+        tri(a, b, c); tri(b, dd, c);
+      }
     }
   }
   x.putImageData(id, x0, y0);
@@ -165,7 +187,7 @@ function lpanel() {
   const el = $('#lp'); $$('.rail button').forEach(b => b.classList.toggle('on', b.dataset.t === ltab));
   if (ltab === 'mockups') {
     const list = CATL.filter(m => (!lcat || m.cat === lcat) && (!lq || (m.name + m.cat + m.orient).toLowerCase().includes(lq)));
-    el.innerHTML = `<input type="search" id="lq" placeholder="Search mockups" value="${esc(lq)}"><div class="seg"><button data-c="" class="${!lcat ? 'on' : ''}">All</button><button data-c="poster" class="${lcat === 'poster' ? 'on' : ''}">Poster</button><button data-c="laptop" class="${lcat === 'laptop' ? 'on' : ''}">Laptop</button></div>
+    el.innerHTML = `<input type="search" id="lq" placeholder="Search mockups" value="${esc(lq)}"><div class="seg wrap">${catChips(lcat).replace(/chip/g, '')}</div>
     <div class="tg">${list.map(m => `<div class="t ${m.id === M.id ? 'on' : ''}" data-m="${m.id}"><img src="/mockups/${m.img}"><span>${esc(m.name)}</span></div>`).join('') || '<small>No matches</small>'}</div>`;
     $('#lq').oninput = e => { lq = e.target.value.toLowerCase(); const p = e.target.selectionStart; lpanel(); const n = $('#lq'); n.focus(); n.setSelectionRange(p, p); };
     $$('.seg button', el).forEach(b => b.onclick = () => { lcat = b.dataset.c; lpanel(); });
@@ -184,7 +206,7 @@ function lpanel() {
       });
     })();
   } else {
-    const rows = [['art', 'Uploaded artwork', 1], ['shd', 'Shadow', M.type === 'poster'], ['ref', 'Highlights / reflections', M.type === 'laptop']].filter(r => r[2]);
+    const rows = [['art', 'Uploaded artwork', 1], ['shd', M.light ? 'Scene shadows' : 'Shadow', !isScr(M)], ['ref', 'Highlights / reflections', isScr(M)]].filter(r => r[2]);
     el.innerHTML = `<h6>Layers</h6>` + rows.map(r => `<div class="lrow"><span class="g">${r[1]}</span><button data-v="${r[0]}" class="${st.vis[r[0]] ? '' : 'off'}" title="Show / hide">👁</button>${r[0] === 'art' ? `<button data-lock="1" class="${st.lock ? '' : 'off'}" title="Lock position">🔒</button>` : ''}</div>`).join('') +
       `<div class="lrow"><span class="g">Mockup base</span><button class="off" title="Base is fixed">🔒</button></div><small class="tag">Layers can be shown, hidden and locked. Stack order is fixed per mockup.</small>`;
     $$('[data-v]', el).forEach(b => b.onclick = () => { st.vis[b.dataset.v] = st.vis[b.dataset.v] ? 0 : 1; lpanel(); sched(); commit(); });
@@ -197,10 +219,10 @@ $$('.rail button').forEach(b => b.onclick = () => { ltab = b.dataset.t; lpanel()
 const nf = (l, k, m) => `<label class="nf"><span>${l}</span><input type="number" data-k="${k}" data-m="${m}" step="any"></label>`;
 const sl = (l, k, a, b, s, m = 1) => `<div class="sl"><label>${l}</label><input type="number" data-k="${k}" data-m="${m}" step="${s * m}"><input type="range" data-k="${k}" data-m="${m}" min="${Math.round(a * m * 1e3) / 1e3}" max="${Math.round(b * m * 1e3) / 1e3}" step="${Math.round(s * m * 1e4) / 1e4}"></div>`;
 function rpanel() {
-  const el = $('#rp'), lap = M.type === 'laptop';
+  const el = $('#rp'), lap = isScr(M);
   const tabs = `<div class="tabs"><b data-r="mockup" class="${rtab === 'mockup' ? 'on' : ''}">Mockup</b><b data-r="info" class="${rtab === 'info' ? 'on' : ''}">Info</b></div>`;
   if (rtab === 'info') {
-    el.innerHTML = tabs + `<dl class="info"><dt>Name</dt><dd>${esc(M.name)}</dd><dt>Category</dt><dd>${lap ? 'Laptop' : 'Poster'} Mockup</dd><dt>Orientation</dt><dd>${M.orient}</dd><dt>Plan</dt><dd>${M.free ? 'Free' : 'Premium'}</dd><dt>Artwork ratio</dt><dd>${M.asp} — designs are cropped (Fill) or letterboxed (Fit) to match</dd><dt>Description</dt><dd>${esc(M.desc)}</dd></dl>`;
+    el.innerHTML = tabs + `<dl class="info"><dt>Name</dt><dd>${esc(M.name)}</dd><dt>Category</dt><dd>${catLabel(M.cat)} Mockup</dd><dt>Orientation</dt><dd>${M.orient}</dd><dt>Plan</dt><dd>${M.free ? 'Free' : 'Premium'}</dd><dt>Artwork ratio</dt><dd>${M.asp} — designs are cropped (Fill) or letterboxed (Fit) to match</dd><dt>Description</dt><dd>${esc(M.desc)}</dd></dl>`;
   } else {
     el.innerHTML = tabs + `<div class="g2">${nf('X', 'ox', 100)}${nf('Y', 'oy', 100)}${nf('Scale', 'zoom', 100)}${nf('Rot °', 'rot', 1)}</div>
     <div class="seg"><button data-fit="fill" class="${st.fit === 'fill' ? 'on' : ''}">Fill</button><button data-fit="fit" class="${st.fit === 'fit' ? 'on' : ''}">Fit</button><button id="ctr">Center</button></div>
@@ -233,8 +255,10 @@ $('#rp').addEventListener('change', e => { if (e.target.dataset.k) commit(); });
 const saveSoonDebounce = () => { clearTimeout(saveSoonDebounce.t); saveSoonDebounce.t = setTimeout(commit, 600); };
 
 // ---------- mockup switching ----------
+// per-mockup look defaults (e.g. scene-lit paper wants full shadow strength); applied when the person picks a mockup
+const mockDefs = m => Object.assign({ shd: DEF().shd, ref: DEF().ref, tex: DEF().tex }, m.defs || {});
 function setMockup(m, quiet) {
-  if (!m) return; M = m; $('#bn').textContent = m.name; $('#ac').parentElement.style.aspectRatio = m.asp;
+  if (!m) return; M = m; if (!quiet) Object.assign(st, mockDefs(m)); $('#bn').textContent = m.name; $('#ac').parentElement.style.aspectRatio = m.asp;
   if (!quiet) { if (st.vis === undefined) st.vis = DEF().vis; }
   lpanel(); rpanel(); sched(); setTimeout(fit, 20);
 }
@@ -279,6 +303,7 @@ $('#exb').onclick = $('#bex').onclick = () => { rtab = 'mockup'; rpanel(); $('#e
     } catch (e) { toast(e.message); }
   }
   if (!P.get('project') && P.get('mockup')) $('#pn').value = startMock.name;
+  if (!P.get('project')) Object.assign(st, mockDefs(startMock));
   setMockup(startMock, true); hist = [snap()]; hi = 0; btns();
   if (artUrl) loadArt(artUrl, true); else draw();
   status(ME ? (proj ? 'Saved ✓' : 'Auto-saves on first change') : 'Sign in to save');

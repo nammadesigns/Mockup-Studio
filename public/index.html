@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mockup Studio — Poster and laptop mockups</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mockup Studio — Laptop, phone, poster and card mockups</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"></head><body id="top">
 <div id="nav"></div>
 <main><div class="wrap">
@@ -19,7 +19,7 @@
 
 <div class="wrap"><section class="sec" id="mockups">
   <div class="sec-h"><div><div class="eyebrow">Mockup scenes</div><h2>Pick a scene.</h2><p>Every scene opens with a blank screen, ready for your design.</p></div>
-    <div class="tabs-row" id="ft"><button class="chip on" data-c="">All</button><button class="chip" data-c="laptop">Laptop</button><button class="chip" data-c="poster">Poster</button></div></div>
+    <div class="tabs-row" id="ft"></div></div>
   <div class="grid" id="g"></div>
 </section></div>
 
@@ -47,14 +47,14 @@
     <div class="f-brand"><a class="logo" href="/" aria-label="Mockup Studio">Mockup <span class="brand-underline">Studio</span></a>
       <p>Realistic poster and laptop mockups, made in your browser.</p>
       <a class="btn p sm" href="/editor.html?mockup=laptop-front">Start creating</a></div>
-    <div><h5>Mockups</h5><a href="/library.html">All mockups</a><a href="/library.html?cat=laptop">Laptop</a><a href="/library.html?cat=poster">Poster</a></div>
+    <div><h5>Mockups</h5><a href="/library.html">All mockups</a><a href="/library.html?cat=laptop">Laptop</a><a href="/library.html?cat=phone">Phone</a><a href="/library.html?cat=poster">Poster</a><a href="/library.html?cat=card">Business card</a></div>
     <div><h5>Studio</h5><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/editor.html">Open editor</a></div>
     <div><h5>Account</h5><a href="/dashboard.html">Dashboard</a><a href="/dashboard.html">My projects</a><a href="/dashboard.html">Favorites</a></div>
   </div>
   <div class="f-bar"><span>© 2026 Mockup Studio</span><a href="#top">Back to top</a></div>
 </div></footer>
 <script src="/common.js"></script><script>
-(async()=>{await ready;header('home');const L=await catalog(),f={s:await favGet()};let c='';
+(async()=>{await ready;header('home');$('#ft').innerHTML=catChips();const L=await catalog(),f={s:await favGet()};let c='';
 const draw=()=>{$('#g').innerHTML=L.filter(m=>!c||m.cat===c).map(m=>card(m,f.s)).join('');$$('#ft .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
 $('#ft').onclick=e=>{const b=e.target.closest('.chip');if(b){c=b.dataset.c;draw()}};
 wireCards($('#g'),L,f);draw()})()</script></body></html>

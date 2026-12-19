@@ -29,3 +29,16 @@ One theme everywhere: white, ink (#141414) and Namma yellow (#F9B01A). Tokens li
 - No admin UI yet; mockups are configured in JSON.
 - Storage is a JSON file + local disk. For production use Postgres/Supabase and R2/S3, behind HTTPS.
 - PDF uploads are not supported yet.
+
+
+## Mockup types and fields (mockups.json)
+
+- `type`: `laptop`, `phone` (screen devices: reflection slider) or `poster`, `card` (paper: shadow slider). `cat` is the library category; labels live in `CATS` in `public/common.js`.
+- `q`: four corners TL, TR, BR, BL in the 2212-wide reference space (independent of the JPG's resolution, so a higher-res photo with the same framing drops in).
+- `keep`: polygons restored from the photo on top of the artwork (notch, Dynamic Island, rounded screen corners, a laptop base in front of the screen).
+- `more`: extra surfaces that show the same artwork, e.g. `[{"q": [...]}]` for a second card.
+- `mesh` + `meshv`: curved paper. `mesh` is rows of `[[xLeft,yLeft],[xRight,yRight]]`, `meshv` the 0..1 position of each row.
+- `light`: `[r,g,b]` colour of the lit paper. Artwork is shaded by the photo's own shadows and colour cast.
+- `defs`: default slider values when the mockup is picked, e.g. `{"shd":100}`.
+
+`tools/fit_quad.py` and `tools/fit_mesh.py` are the helpers used to find corners and meshes from a photo. Source photos for the newest mockups are in `tools/originals/`.
