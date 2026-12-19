@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mockup Studio — Poster and laptop mockups</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"></head><body>
+<div id="nav"></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Mockups that make your work look finished.</h1>
+    <p>Drop in a website screen or a poster, pick a scene, and download a realistic mockup. Everything runs in your browser.</p>
+    <div class="cta"><a class="btn p lg" href="/editor.html?mockup=laptop-front">Start creating</a><a class="btn lg" href="#mockups">Browse mockups</a></div>
+    <div class="fine">Upload PNG, JPG, WebP or SVG. Export PNG, JPEG or WebP.</div>
+  </div>
+  <div class="art" aria-hidden="true"><div class="arch"></div><img class="main" src="/mockups/hero-laptop.jpg" alt=""><img class="side" src="/mockups/hero-poster.jpg" alt=""></div>
+</section>
+
+<section class="sec" id="mockups">
+  <div class="sec-h"><div><h2>Pick a scene</h2><p>Every scene opens with a blank screen, ready for your design.</p></div>
+    <div class="tabs-row" id="ft"><button class="chip on" data-c="">All</button><button class="chip" data-c="laptop">Laptop</button><button class="chip" data-c="poster">Poster</button></div></div>
+  <div class="grid" id="g"></div>
+</section>
+
+<section class="sec" id="how">
+  <div class="sec-h"><h2>How it works</h2></div>
+  <div class="steps">
+    <div><b><span>1</span>Choose</b><p>Open a laptop or poster scene.</p></div>
+    <div><b><span>2</span>Upload</b><p>Drop your design onto the blank artboard.</p></div>
+    <div><b><span>3</span>Adjust</b><p>Fit, scale, rotate, brightness and light.</p></div>
+    <div><b><span>4</span>Export</b><p>Download in the size and format you need.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="pricing">
+  <div class="sec-h"><h2>Pricing</h2></div>
+  <div class="plans">
+    <div class="plan"><h3>Free</h3><div class="pr">$0</div><ul><li>Free mockups</li><li>PNG, JPEG and WebP export</li><li>Saved projects</li></ul></div>
+    <div class="plan h"><h3>Pro</h3><div class="pr">Soon</div><ul><li>Premium scenes</li><li>Batch export</li></ul></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a class="logo" href="/" aria-label="Mockup Studio">Mockup <span class="brand-underline">Studio</span></a><span>Poster and laptop mockups in your browser.</span></div></footer>
+<script src="/common.js"></script><script>
+(async()=>{await ready;header('home');const L=await catalog(),f={s:await favGet()};let c='';
+const draw=()=>{$('#g').innerHTML=L.filter(m=>!c||m.cat===c).map(m=>card(m,f.s)).join('');$$('#ft .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
+$('#ft').onclick=e=>{const b=e.target.closest('.chip');if(b){c=b.dataset.c;draw()}};
+wireCards($('#g'),L,f);draw()})()</script></body></html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Editor — Mockup Studio</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/editor.css"></head><body class="ed">
+<header class="etb"><a class="logo" href="/"><i></i></a><a class="crumb" href="/dashboard.html">Projects</a><span class="crumb">/</span><input id="pn" class="pname" value="Untitled project" aria-label="Project name">
+<div class="tools"><button id="un" title="Undo (Ctrl+Z)">↶</button><button id="re" title="Redo (Ctrl+Y)">↷</button><span class="sep"></span><button id="zo" title="Zoom out">−</button><span id="zl">100%</span><button id="zi" title="Zoom in">+</button><button id="zf" title="Fit to screen">Fit</button><span class="sep"></span><button id="pvb">Preview</button></div>
+<span class="st" id="sv"></span><button class="gbtn" id="exb">Export</button><span id="acct"></span></header>
+<div class="emain"><nav class="rail"><button data-t="mockups" class="on" title="Mockups">▣<small>Mockups</small></button><button data-t="uploads" title="Uploads">⬆<small>Uploads</small></button><button data-t="layers" title="Layers">☰<small>Layers</small></button></nav>
+<section class="lp" id="lp"></section>
+<main id="ws"><div id="stage"><div class="board" id="b1"><div class="bh"><span id="bn"></span><button id="bex">⭳ Export</button></div><canvas id="c"></canvas></div>
+<div class="board" id="b2"><div class="bh"><span>Design</span><button id="brep">Replace</button></div><div class="abw"><canvas id="ac"></canvas><div class="ph" id="ph"><b>Drop your design here</b><small>or click to upload</small></div></div></div></div><div class="hint">Scroll to zoom · drag to pan · drag the design to reposition</div></main>
+<aside class="rp" id="rp"></aside></div><input type="file" id="fi" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden><div id="toast"></div>
+<script src="/common.js"></script><script src="/editor.js"></script></body></html>

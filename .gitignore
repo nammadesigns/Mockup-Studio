@@ -1,0 +1,15 @@
+node_modules/
+
+# Local data, signing secret, uploads, and exports
+data/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS-generated files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db

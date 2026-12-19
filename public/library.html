@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mockup Library</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/site.css"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<div id="nav"></div><div class="wrap"><div class="page-h"><h1>Mockups</h1><p>Choose a scene. Every one opens with a blank screen for your design.</p></div>
+<div class="bar"><input id="q" placeholder="Search mockups"></div>
+<div class="bar" id="cats"><button class="chip on" data-c="">All</button><button class="chip" data-c="poster">Poster</button><button class="chip" data-c="laptop">Laptop</button></div>
+<div class="bar" id="fl"><button class="chip" data-g="p" data-v="Free">Free</button><button class="chip" data-g="p" data-v="Premium">Premium</button><button class="chip" data-g="s" data-v="recent">Newest</button><button class="chip" data-g="s" data-v="pop">Popular</button><button class="chip" data-g="o" data-v="Portrait">Portrait</button><button class="chip" data-g="o" data-v="Landscape">Landscape</button><button class="chip" data-g="o" data-v="Square">Square</button></div>
+<div class="grid" id="g"></div></div><script src="/common.js"></script><script>
+(async()=>{await ready;header('lib');const L=await catalog(),f={s:await favGet()},F={c:new URLSearchParams(location.search).get('cat')||'',p:'',s:'',o:''};
+function draw(){const q=$('#q').value.toLowerCase();let r=L.filter(m=>(!q||(m.name+' '+m.cat+' '+m.orient+' '+m.desc).toLowerCase().includes(q))&&(!F.c||m.cat==F.c)&&(!F.o||m.orient==F.o)&&(!F.p||(F.p=='Free')==m.free));
+if(F.s=='recent')r.sort((a,b)=>b.added.localeCompare(a.added));if(F.s=='pop')r.sort((a,b)=>b.pop-a.pop);
+$('#g').innerHTML=r.map(m=>card(m,f.s)).join('')||'<div class="empty">No mockups match. Try a different search or clear a filter.</div>';$$('#cats .chip').forEach(c=>c.classList.toggle('on',c.dataset.c==F.c));$$('#fl .chip').forEach(c=>c.classList.toggle('on',F[c.dataset.g]==c.dataset.v))}
+$('#q').oninput=draw;$('#cats').onclick=e=>{const c=e.target.closest('.chip');if(c){F.c=c.dataset.c;draw()}};
+$('#fl').onclick=e=>{const c=e.target.closest('.chip');if(c){F[c.dataset.g]=F[c.dataset.g]==c.dataset.v?'':c.dataset.v;draw()}};
+wireCards($('#g'),L,f);draw()})()</script></body></html>
